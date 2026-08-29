@@ -1,0 +1,67 @@
+#!/usr/bin/env bash
+# -- txt2kawaii --
+# transfer plaintext to kawaii text with regex
+#
+# usage:
+#   $ echo "hello world" | ./t2k
+#   haii wowwd :3
+#
+#   $ ./t2k "HELLO WORLD"
+#   haii wowwd :3
+#
+# -- made by lay --
+
+_kw()
+{
+    local string="$*"
+
+    string=$(printf '%s' "$string" |
+        tr '[:upper:]' '[:lower:]'
+    )
+
+    string=$(printf '%s' "$string" |
+        sed -E \
+            -e 's/([rR])/\1/g' \
+            -e 's/th/d/g' \
+            -e 's/ove/uv/g' \
+            -e 's/you/u/g' \
+            -e 's/your/ur/g' \
+            -e 's/are/r/g' \
+            -e 's/ing/in/g' \
+            -e 's/ll/w/g' \
+            -e 's/l/w/g' \
+            -e 's/r/w/g' \
+            -e 's/([aeiou])r/\1w/g' \
+            -e 's/([aeiou])l/\1w/g' \
+            -e 's/na/nya/g' \
+            -e 's/ni/nyi/g' \
+            -e 's/nu/nyu/g' \
+            -e 's/ne/nye/g' \
+            -e 's/no/nyo/g'
+    )
+
+    case "$string" in
+        *'!'*)
+            string="${string%!}~! >w<";;
+        *'?'*)
+            string="${string%?}~ahw? owo";;
+        *)
+            string="${string%:3} :3";;
+    esac
+
+    printf '%s\n' "$string"
+}
+
+if [[ $# -gt 0 ]]; then
+    _kw "$@"
+    exit 0
+fi
+
+if [[ ! -t 0 ]]; then
+    while IFS= read -r line; do
+        _kw "$line"
+    done
+    exit 0
+fi
+
+printf 'usage: %s "text"\n' "$0" >&2 && { exit 1; }
